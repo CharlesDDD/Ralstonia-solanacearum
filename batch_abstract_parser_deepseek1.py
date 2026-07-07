@@ -1,44 +1,10 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-青枯病 POC —— 论文摘要批量结构化抽取脚本（DeepSeek 改进版）
-=========================================================
-
+'''
 功能：
     读取一批论文标题+摘要（CSV），调用 DeepSeek API 逐条做结构化信息抽取，
     自动判断该文献是否涉及「靶点」「分子/肽」，并抽取到对应字段，
     最终输出为一份 Excel（含「靶点库」「分子库」两个 sheet），
     直接对应 POC 文档中 WS-1 / WS-2 的字段要求。
-
-用法：
-    export DEEPSEEK_API_KEY="sk-..."
-    pip install openai pandas openpyxl --break-system-packages
-    
-    python batch_abstract_parser_deepseek_improved.py \\
-        --input targets_raw.csv \\
-        --output targets_extracted.xlsx \\
-        --workers 8
-
-可选参数：
-    --workers 8          并发线程数（默认 5，可升高到 10）
-    --model deepseek-v4-pro  使用的模型（默认 v4-pro，可用 v4-flash 更快但质量稍低）
-    --base-url https://api.deepseek.com  API endpoint（可用环境变量 DEEPSEEK_BASE_URL 覆盖）
-    --timeout 60         单个请求超时秒数（默认 60s）
-    --proxy-port 7890    本地代理端口（如 Clash=7890, V2Ray=10809）
-    --resume             从 checkpoint 继续
-    --checkpoint file.jsonl  断点文件名（默认 checkpoint.jsonl）
-    --temp 0.0           temperature 参数（0=稳定输出，推荐用默认 0）
-    --verbose            输出详细日志
-
-改进点：
-    1. 线程安全：checkpoint 写入使用线程锁，防止数据交错
-    2. 超时控制：API 客户端设置 timeout，防止卡死
-    3. 参数优化：temperature=0 保证 JSON 输出稳定
-    4. 错误细分：区分 RateLimit / Timeout / JSON 错误，不同处理策略
-    5. 统计详细：显示相关/不相关/失败论文的分布
-    6. 日志记录：可选 verbose 模式输出详细日志
-    7. 环境变量：支持 DEEPSEEK_BASE_URL 和 DEEPSEEK_API_KEY
-"""
+'''
 
 import argparse
 import json
@@ -62,16 +28,10 @@ except ImportError:
     sys.exit(1)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # 日志配置
-# ─────────────────────────────────────────────────────────────────────────────
-
 logger = logging.getLogger("deepseek_parser")
 
-# ─────────────────────────────────────────────────────────────────────────────
 # 抽取模板：与 POC 文档 WS-1 / WS-2 字段严格对齐
-# ─────────────────────────────────────────────────────────────────────────────
-
 EXTRACTION_SYSTEM_PROMPT = """你是一名植物病理学 + 药物化学文献分析助手，专注于青枯病（Ralstonia solanacearum / 青枯雷尔氏菌）致病机理与抗菌分子研究。
 
 你的任务：阅读给定论文的标题与摘要，判断它是否与以下任一主题相关，并按 JSON 格式抽取结构化信息。
@@ -123,11 +83,7 @@ USER_PROMPT_TEMPLATE = """标题：{title}
 
 请按系统提示的 JSON 格式输出抽取结果。"""
 
-
-# ─────────────────────────────────────────────────────────────────────────────
 # JSON 解析与 API 调用
-# ─────────────────────────────────────────────────────────────────────────────
-
 def parse_json_response(text: str) -> Dict:
     """从模型回复中解析 JSON"""
     text = text.strip()
@@ -209,10 +165,7 @@ def call_deepseek_with_retry(client, model: str, title: str, abstract: str,
             "relevant": False, "targets": [], "molecules": []}
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # 行处理
-# ─────────────────────────────────────────────────────────────────────────────
-
 def process_one_row(client, model: str, row: pd.Series, temperature: float = 0.0) -> Dict:
     """处理单行论文"""
     pmid     = str(row.get("pmid", "")).strip()
@@ -235,10 +188,7 @@ def process_one_row(client, model: str, row: pd.Series, temperature: float = 0.0
     return result
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # 主流程
-# ─────────────────────────────────────────────────────────────────────────────
-
 def main():
     parser = argparse.ArgumentParser(
         description="青枯病文献批量结构化抽取（DeepSeek 改进版）",
@@ -480,7 +430,6 @@ def main():
 
 {'='*70}
 """)
-
 
 if __name__ == "__main__":
     main()

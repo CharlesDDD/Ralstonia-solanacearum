@@ -146,34 +146,5 @@ def main():
 
     total = sum(r["count"] for r in successful)
 
-    # 给出建议
-    print("建议方案：")
-    print()
-    if total > 10000:
-        print(f"  【大规模】>10k 篇论文")
-        print(f"  → 搜索范围太宽，建议分层过滤：")
-        print(f"     • 只要近 3-5 年的新论文（更相关）")
-        print(f"     • 只要有摘要的论文（节省处理）")
-        print(f"     • 按小类别分批爬（靶点/分子/防控 各自爬）")
-    elif total > 1000:
-        print(f"  【中等规模】1k-10k 篇论文")
-        print(f"  → 可以一次爬完，建议：")
-        print(f"     • 用 PubMed Entrez API 直接下载（无需爬虫）")
-        print(f"     • 分 2-3 批请求（避免超时）")
-    else:
-        print(f"  【小规模】<1k 篇论文")
-        print(f"  → 一次搞定，可以手动精选或全爬")
-    
-    print()
-    print("=" * 70)
-    print("下一步：")
-    print("=" * 70)
-    print("  1. 确认上面搜索策略里哪个范围最合适（通常是『青枯病+靶点』或『青枯病+防控』）")
-    print("  2. 我会给你完整爬虫脚本，按批下载论文的 title/abstract/pmid")
-    print("  3. 爬完验证数据完整性")
-    print("  4. 再才是用前面的结构化抽取脚本处理这些数据")
-    print()
-
-
 if __name__ == "__main__":
     main()
