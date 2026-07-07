@@ -43,7 +43,21 @@ python batch_abstract_parser_deepseek1.py --input test_5.csv --output test_5.xls
 
 **分子抽取**
 ```bash
+# 运行
 python batch_abstract_parser_deepseek1.py --input molecules_raw.csv --output molecules_extracted_v4_pro.xlsx --checkpoint ckpt_molecules_v4_pro.jsonl
+
+# 结果
+📊 最终统计：
+   总处理：774 篇
+   ├─ 相关论文：440 篇
+   │  ├─ 提及靶点：227 条
+   │  └─ 提及分子：525 条
+   ├─ 不相关论文：334 篇（已过滤）
+   └─ 处理失败：28 篇
+📁 Excel sheets：
+   • 靶点库_WS1：227 条记录
+   • 分子肽库_WS2：525 条记录
+   • 处理失败_需人工检查：28 条
 # 断点续+--resume
 python batch_abstract_parser_deepseek.py --input molecules_raw.csv --output molecules_extracted.xlsx --checkpoint ckpt_molecules.jsonl --resume
 ```
@@ -58,10 +72,17 @@ python batch_abstract_parser_deepseek.py --input molecules_raw.csv --output mole
 python batch_abstract_parser_deepseek1.py --input targets_raw.csv --output targets_extracted.xlsx --checkpoint ckpt_targets.jsonl
 
 # 结果
-完成！输出文件：molecules_extracted.xlsx
-  靶点记录: 219 条
-  分子/肽记录: 460 条
-  处理失败: 2 条（见 Excel 中的失败sheet）
+📊 最终统计：
+   总处理：1630 篇
+   ├─ 相关论文：731 篇
+   │  ├─ 提及靶点：840 条
+   │  └─ 提及分子：386 条
+   ├─ 不相关论文：899 篇（已过滤）
+   └─ 处理失败：34 篇
+📁 Excel sheets：
+   • 靶点库_WS1：840 条记录
+   • 分子肽库_WS2：386 条记录
+   • 处理失败_需人工检查：34 条
 ```
 - :memo:ckpt_targets.jsonl:抽取信息
 - :memo:targets_extracted.xlsx:抽取结果
