@@ -27,12 +27,12 @@ python step1_download_papers.py --query "Ralstonia solanacearum AND (antimicrobi
 - 文件:memo:molecules_raw.csv | **标题+摘要+PMID**
 
 ## 3.LLM抽取abstract
-配置API key
+**①配置API key**
 ```bash
 $env:DEEPSEEK_API_KEY="sk-***"
 del 文件
 ```
-**测试LLM抽取**
+**②测试LLM抽取**
 ```bash
 # 测试5篇
 python -c "import pandas as pd; pd.read_csv('molecules_raw.csv').head(5).to_csv('test_5.csv', index=False)"
@@ -41,7 +41,7 @@ python batch_abstract_parser_deepseek1.py --input test_5.csv --output test_5.xls
 - :memo:test_5.csv:5篇测试文件
 - :memo:test_5.xlsx:抽取结果
 
-**分子抽取**
+**③分子抽取**
 ```bash
 # 运行
 python batch_abstract_parser_deepseek1.py --input molecules_raw.csv --output molecules_extracted_v4_pro.xlsx --checkpoint ckpt_molecules_v4_pro.jsonl
@@ -58,15 +58,30 @@ python batch_abstract_parser_deepseek1.py --input molecules_raw.csv --output mol
    • 靶点库_WS1：227 条记录
    • 分子肽库_WS2：525 条记录
    • 处理失败_需人工检查：28 条
+
+
 # 断点续+--resume
 python batch_abstract_parser_deepseek.py --input molecules_raw.csv --output molecules_extracted.xlsx --checkpoint ckpt_molecules.jsonl --resume
+
 ```
 - :memo:ckpt_molecules_v4_pro.jsonl:抽取信息
 - :memo:molecules_extracted_v4_pro.xlsx:抽取结果
+```bash
+# xlsx字段
+Sheet 2: 分子肽库_WS2
+├─ 分子/肽名称
+├─ 活性(MIC/IC50) (最低抑菌浓度)
+├─ 作用靶点/机理
+├─ 来源 (化学合成 / 微生物天然产物)
+├─ SMILES/序列 (分子式)
+├─ SAR要点 (构效关系)
+├─ 关键证据
+├─ PMID
+└─ 标题
+```
 
 
-
-**靶点抽取**
+**④靶点抽取**
 ```bash
 # 运行
 python batch_abstract_parser_deepseek1.py --input targets_raw.csv --output targets_extracted.xlsx --checkpoint ckpt_targets.jsonl
@@ -86,10 +101,17 @@ python batch_abstract_parser_deepseek1.py --input targets_raw.csv --output targe
 ```
 - :memo:ckpt_targets.jsonl:抽取信息
 - :memo:targets_extracted.xlsx:抽取结果
-
 ```bash
-
-
-
-
+# xlsx字段
+Sheet 1: 靶点库_WS1
+├─ 靶点名称 (如 "PhcA", "T3SS")
+├─ 基因名 (如 "phcA")
+├─ 功能 (从摘要里提取的简述)
+├─ 必需性 (essential / virulence-related / unknown)
+├─ 致病贡献 (这个蛋白为什么重要？)
+├─ 可成药性线索 (有没有已知抑制剂?)
+├─ 是否提及结构 (PDB / AlphaFold?)
+├─ 关键证据 (最相关的一句话)
+├─ PMID (源论文)
+└─ 标题
 ```
